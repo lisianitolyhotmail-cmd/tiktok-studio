@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TikTok Shop Studio Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0f;--surface:#131318;--surface2:#1a1a22;
+  --border:#ffffff0f;--border2:#ffffff18;
+  --pink:#f04e7a;--pink-glow:rgba(240,78,122,0.15);--pink-soft:#f8a0b8;
+  --green:#22d3a0;--text:#f0f0f8;--muted:#6b6b80;--muted2:#4a4a5a;
+}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+.bg-glow1{position:fixed;width:700px;height:700px;border-radius:50%;top:-350px;left:-250px;background:radial-gradient(circle,rgba(240,78,122,.08) 0%,transparent 65%);pointer-events:none;z-index:0}
+.bg-glow2{position:fixed;width:500px;height:500px;border-radius:50%;bottom:-200px;right:-150px;background:radial-gradient(circle,rgba(34,211,160,.05) 0%,transparent 65%);pointer-events:none;z-index:0}
+.shell{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px 100px}
+
+/* Header */
+.header{padding:52px 0 40px;text-align:center}
+.header-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(240,78,122,.08);border:1px solid rgba(240,78,122,.2);border-radius:100px;padding:5px 14px;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-soft);margin-bottom:22px}
+.header-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink)}
+.header h1{font-size:clamp(1.9rem,4.5vw,3.4rem);font-weight:800;line-height:1.08;letter-spacing:-.03em;color:#fff}
+.header h1 em{font-family:'Instrument Serif',serif;font-style:italic;background:linear-gradient(135deg,#f04e7a,#f8a0b8,#22d3a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:400}
+.header p{color:var(--muted);font-size:.95rem;line-height:1.7;max-width:480px;margin:14px auto 0}
+
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px 28px;margin-bottom:20px}
+.card-title{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.card-title span{color:var(--pink)}
+
+/* Input */
+.field-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.field-row label{font-size:.78rem;font-weight:600;color:var(--muted);white-space:nowrap;min-width:80px}
+.inp{flex:1;min-width:220px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;outline:none;transition:border .2s;letter-spacing:.03em}
+.inp:focus{border-color:rgba(240,78,122,.5);box-shadow:0 0 0 3px rgba(240,78,122,.08)}
+.inp::placeholder{color:var(--muted2)}
+
+/* Upload */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:560px){.upload-grid{grid-template-columns:1fr}}
+.upload-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px}
+.upload-label{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.upload-label b{color:var(--pink-soft)}
+.dropzone{border:1.5px dashed var(--border2);border-radius:12px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:all .25s}
+.dropzone:hover,.dropzone.over{border-color:var(--pink);background:var(--pink-glow)}
+.dropzone img{width:100%;height:190px;object-fit:cover;border-radius:8px;display:block}
+.dropzone input{display:none}
+.dz-icon{font-size:2rem;opacity:.5}
+.dz-txt{font-size:.82rem;color:var(--muted);text-align:center}
+.dz-sub{font-size:.72rem;color:var(--muted2)}
+
+/* Analyze */
+.analyze-btn{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(240,78,122,.3);background:rgba(240,78,122,.08);color:var(--pink-soft);font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;margin-bottom:20px;display:none}
+.analyze-btn:hover:not(:disabled){background:rgba(240,78,122,.15);border-color:rgba(240,78,122,.5)}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Analysis box */
+.abox{background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:18px 20px;display:none;margin-bottom:20px}
+.abox-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.abox-status{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.abox-edit{font-size:.72rem;color:var(--pink);cursor:pointer;text-decoration:underline;font-weight:600}
+.abox-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.abox-grid{grid-template-columns:1fr}}
+.abox-item label{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);display:block;margin-bottom:5px}
+.abox-item p{color:var(--text);font-size:.82rem;line-height:1.6}
+.abox-edit-area{margin-top:14px;display:none}
+.abox-edit-area textarea{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;outline:none;resize:vertical;min-height:70px;line-height:1.6}
+.abox-edit-area textarea:focus{border-color:rgba(240,78,122,.4)}
+.btn-apply{margin-top:10px;padding:8px 16px;border-radius:8px;border:1px solid rgba(240,78,122,.4);background:rgba(240,78,122,.08);color:var(--pink-soft);font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+
+/* Styles */
+.styles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.schip{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 13px;cursor:pointer;transition:all .2s;user-select:none}
+.schip:hover{border-color:var(--border2)}
+.schip.on{border-color:rgba(240,78,122,.5);background:rgba(240,78,122,.07)}
+.schip .se{font-size:1rem}
+.schip .sl{font-size:.78rem;font-weight:600;color:var(--muted);line-height:1.3}
+.schip.on .sl{color:var(--text)}
+
+/* Generate btn */
+.gen-btn{width:100%;padding:18px;border:none;border-radius:14px;background:linear-gradient(135deg,#f04e7a,#e0356a);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .25s;margin-bottom:36px;box-shadow:0 4px 24px rgba(240,78,122,.25)}
+.gen-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 36px rgba(240,78,122,.4)}
+.gen-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Progress */
+.prog-wrap{margin-bottom:32px;display:none}
+.prog-head{display:flex;justify-content:space-between;margin-bottom:10px}
+.prog-lbl{font-size:.8rem;font-weight:600;color:var(--text)}
+.prog-pct{font-size:.75rem;font-weight:700;color:var(--pink)}
+.prog-track{background:var(--surface2);border-radius:100px;height:3px;overflow:hidden}
+.prog-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--pink),var(--green));transition:width .6s ease}
+.prog-steps{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.pstep{display:flex;align-items:center;gap:9px;font-size:.78rem;color:var(--muted2)}
+.pstep .dot{width:7px;height:7px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);flex-shrink:0;transition:all .3s}
+.pstep.active{color:var(--text)}.pstep.active .dot{background:var(--pink);border-color:var(--pink);animation:pulse .9s infinite}
+.pstep.done{color:var(--text)}.pstep.done .dot{background:var(--green);border-color:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Results */
+.res-title{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.res-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.rcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all .3s;animation:fadeUp .45s ease both}
+.rcard:hover{border-color:rgba(240,78,122,.3);transform:translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,.35)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.rcard-img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+.rcard-loader{width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--surface2)}
+.spin{width:26px;height:26px;border:2px solid var(--border2);border-top-color:var(--pink);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.rcard-loader p{font-size:.75rem;color:var(--muted);text-align:center;padding:0 16px;line-height:1.5}
+.rcard-info{padding:14px 16px}
+.rcard-tag{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pink-soft);margin-bottom:10px}
+.rcard-actions{display:flex;gap:7px}
+.btn-dl{flex:1;padding:9px;border-radius:8px;border:none;background:linear-gradient(135deg,#f04e7a,#e0356a);color:#fff;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:opacity .2s}
+.btn-dl:hover{opacity:.85}
+.btn-re{padding:9px 12px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.75rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.btn-re:hover{border-color:var(--pink);color:var(--pink)}
+.rcard-err{width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(240,78,122,.04);padding:20px;text-align:center}
+.rcard-err p{font-size:.75rem;color:rgba(240,78,122,.7);line-height:1.5}
+
+/* Error */
+.errbox{background:rgba(240,78,122,.06);border:1px solid rgba(240,78,122,.2);border-radius:12px;padding:16px 20px;color:#f8a0b8;font-size:.82rem;line-height:1.6;margin-bottom:20px;display:none}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:rgba(240,78,122,.4);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="bg-glow1"></div>
+<div class="bg-glow2"></div>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-tag">TikTok Shop Studio Pro</div>
+    <h1>Fotos de produto<br><em>prontas para vídeo</em></h1>
+    <p>Envie o produto e a modelo. A IA analisa as fotos, cria os prompts e gera as cenas automaticamente.</p>
+  </div>
+
+  <!-- API Key -->
+  <div class="card">
+    <div class="card-title"><span>◎</span> Sua chave OpenAI</div>
+    <div class="field-row">
+      <label>API Key</label>
+      <input class="inp" type="password" id="keyOAI" placeholder="sk-proj-..." oninput="checkReady()"/>
+    </div>
+    <p style="font-size:.72rem;color:var(--muted2);margin-top:10px;line-height:1.6">Crie em <b style="color:var(--muted)">platform.openai.com/api-keys</b> · A chave fica só no seu navegador, nunca é enviada para outro lugar.</p>
+  </div>
+
+  <!-- Uploads -->
+  <div class="upload-grid">
+    <div class="upload-box">
+      <div class="upload-label"><b>01</b> Foto do Produto</div>
+      <div class="dropzone" id="dzP" onclick="document.getElementById('fP').click()">
+        <input type="file" id="fP" accept="image/*" onchange="handleFile('p',this)"/>
+        <div id="pvP"><div class="dz-icon">📦</div><div class="dz-txt">Clique para enviar</div><div class="dz-sub">JPG · PNG · WEBP</div></div>
+      </div>
+    </div>
+    <div class="upload-box">
+      <div class="upload-label"><b>02</b> Foto da Modelo</div>
+      <div class="dropzone" id="dzM" onclick="document.getElementById('fM').click()">
+        <input type="file" id="fM" accept="image/*" onchange="handleFile('m',this)"/>
+        <div id="pvM"><div class="dz-icon">👩</div><div class="dz-txt">Clique para enviar</div><div class="dz-sub">JPG · PNG · WEBP</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analyze -->
+  <button class="analyze-btn" id="analyzeBtn" onclick="analyzeImages()">🔍 Analisar fotos e criar descrições automaticamente</button>
+
+  <!-- Analysis result -->
+  <div class="abox" id="abox">
+    <div class="abox-head">
+      <span class="abox-status">✓ Análise concluída</span>
+      <span class="abox-edit" onclick="toggleEdit()">editar</span>
+    </div>
+    <div class="abox-grid">
+      <div class="abox-item"><label>Produto</label><p id="dProd">—</p></div>
+      <div class="abox-item"><label>Modelo</label><p id="dMod">—</p></div>
+    </div>
+    <div class="abox-edit-area" id="editArea">
+      <div class="abox-grid" style="margin-top:12px">
+        <div><label style="font-size:.7rem;color:var(--muted);display:block;margin-bottom:4px">Produto</label><textarea id="tProd" rows="3"></textarea></div>
+        <div><label style="font-size:.7rem;color:var(--muted);display:block;margin-bottom:4px">Modelo</label><textarea id="tMod" rows="3"></textarea></div>
+      </div>
+      <button class="btn-apply" onclick="applyEdit()">Aplicar</button>
+    </div>
+  </div>
+
+  <!-- Styles -->
+  <div class="card">
+    <div class="card-title"><span>◎</span> Estilos de cena</div>
+    <div class="styles-grid" id="stylesGrid"></div>
+  </div>
+
+  <!-- Error -->
+  <div class="errbox" id="errbox"></div>
+
+  <!-- Generate -->
+  <button class="gen-btn" id="genBtn" onclick="generate()" disabled>✨ Gerar fotos para TikTok Shop</button>
+
+  <!-- Progress -->
+  <div class="prog-wrap" id="progWrap">
+    <div class="prog-head">
+      <span class="prog-lbl" id="progLbl">Gerando...</span>
+      <span class="prog-pct" id="progPct">0%</span>
+    </div>
+    <div class="prog-track"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+    <div class="prog-steps" id="progSteps"></div>
+  </div>
+
+  <!-- Results -->
+  <div id="resWrap" style="display:none">
+    <div class="res-title">Imagens geradas</div>
+    <div class="res-grid" id="resGrid"></div>
+  </div>
+
+</div>
+<script>
+const STYLES=[
+  {id:'lifestyle', e:'☀️', l:'Lifestyle Natural',   p:'candid lifestyle photography, warm natural sunlight, outdoor setting, authentic real-life moment, soft shadows, genuine smile'},
+  {id:'studio',   e:'💡', l:'Studio Profissional',  p:'professional product photography, clean white seamless background, studio softbox lighting, sharp product details, commercial quality'},
+  {id:'unboxing', e:'📦', l:'Unboxing TikTok',      p:'TikTok unboxing video screenshot style, product held toward camera, excited natural expression, ring light, cozy bedroom background'},
+  {id:'aesthetic',e:'🌸', l:'Aesthetic Pastel',     p:'aesthetic pastel lifestyle, dreamy soft bokeh background, pink and beige warm tones, Pinterest-worthy natural composition'},
+  {id:'street',   e:'🏙️', l:'Street Editorial',    p:'editorial street style photography, urban city backdrop blurred, cinematic moody tones, fashion editorial lighting'},
+  {id:'mirror',   e:'🪞', l:'Mirror Selfie',        p:'mirror selfie style, full length mirror, ring light glow reflection, cozy bedroom, candid authentic selfie angle'},
+  {id:'closeup',  e:'🤲', l:'Close-up Produto',     p:'extreme close-up macro shot, hands holding product with manicured nails, very shallow depth of field, blurred soft background, product detail hero'},
+  {id:'night',    e:'🌙', l:'Night Out Glam',       p:'glamorous night out setting, warm bokeh city lights background, dramatic soft side lighting, luxurious editorial feel'},
+];
+
+let b64P=null,b64M=null,descP='',descM='',analysed=false;
+let sel=new Set(['lifestyle','studio','unboxing','aesthetic']);
+
+function renderStyles(){
+  document.getElementById('stylesGrid').innerHTML=STYLES.map(s=>`
+    <div class="schip ${sel.has(s.id)?'on':''}" onclick="toggleSt('${s.id}')">
+      <span class="se">${s.e}</span><span class="sl">${s.l}</span>
+    </div>`).join('');
+}
+function toggleSt(id){sel.has(id)?sel.delete(id):sel.add(id);renderStyles();checkReady();}
+renderStyles();
+
+function handleFile(t,inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const src=e.target.result;
+    if(t==='p'){b64P=src.split(',')[1];document.getElementById('pvP').innerHTML=`<img src="${src}"/>`;}
+    else{b64M=src.split(',')[1];document.getElementById('pvM').innerHTML=`<img src="${src}"/>`;}
+    if(b64P&&b64M){document.getElementById('analyzeBtn').style.display='block';}
+    checkReady();
+  };r.readAsDataURL(f);
+}
+
+function checkReady(){
+  const ok=document.getElementById('keyOAI').value.trim()&&sel.size>0&&(analysed||(descP&&descM));
+  document.getElementById('genBtn').disabled=!ok;
+}
+
+function toggleEdit(){
+  const a=document.getElementById('editArea');
+  const open=a.style.display==='block';
+  if(!open){document.getElementById('tProd').value=descP;document.getElementById('tMod').value=descM;}
+  a.style.display=open?'none':'block';
+}
+function applyEdit(){
+  descP=document.getElementById('tProd').value.trim()||descP;
+  descM=document.getElementById('tMod').value.trim()||descM;
+  document.getElementById('dProd').textContent=descP;
+  document.getElementById('dMod').textContent=descM;
+  document.getElementById('editArea').style.display='none';
+}
+
+// Analyze using GPT-4o vision (OpenAI only, no Claude needed)
+async function analyzeImages(){
+  const key=document.getElementById('keyOAI').value.trim();
+  if(!key||!b64P||!b64M)return;
+  const btn=document.getElementById('analyzeBtn');
+  btn.innerHTML='<span style="display:inline-block;width:13px;height:13px;border:2px solid rgba(240,78,122,.3);border-top-color:var(--pink);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:8px"></span>Analisando fotos...';
+  btn.disabled=true;
+  document.getElementById('errbox').style.display='none';
+  try{
+    const res=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({
+        model:'gpt-4o',
+        max_tokens:500,
+        messages:[{role:'user',content:[
+          {type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b64P}},
+          {type:'image_url',image_url:{url:'data:image/jpeg;base64,'+b64M}},
+          {type:'text',text:`Analyze these two images. Respond ONLY with a JSON object, no markdown:
+{"product":"detailed English description of the product for image generation: type, color, shape, material, size, patterns, branding visible","model":"detailed English description of the woman: skin tone, hair color and length, hair style, approximate age, facial features, body type — enough to recreate her appearance consistently in AI image generation"}`}
+        ]}]
+      })
+    });
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    const txt=data.choices[0].message.content.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(txt);
+    descP=parsed.product;descM=parsed.model;
+    document.getElementById('dProd').textContent=descP;
+    document.getElementById('dMod').textContent=descM;
+    document.getElementById('abox').style.display='block';
+    analysed=true;btn.style.display='none';checkReady();
+  }catch(e){
+    showErr('Erro ao analisar: '+e.message);
+    btn.innerHTML='🔍 Tentar novamente';btn.disabled=false;
+  }
+}
+
+function buildPrompt(sObj){
+  return `Photorealistic photograph for TikTok Shop social media content.
+
+WOMAN (keep exactly as described, real human appearance): ${descM}. Natural authentic face, real skin texture, genuine expression. NOT artificial, NOT CGI.
+
+PRODUCT (clearly visible, she is showcasing it): ${descP}.
+
+SCENE: ${sObj.p}.
+
+RULES: Real photograph quality. Natural human appearance. Product must be recognizable. Portrait vertical orientation. No text or watermarks.`;
+}
+
+async function genOne(key,sObj){
+  const res=await fetch('https://api.openai.com/v1/images/generations',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model:'gpt-image-1',prompt:buildPrompt(sObj).substring(0,1500),n:1,size:'1024x1536'})
+  });
+  const data=await res.json();
+  if(data.error)throw new Error(data.error.message);
+  if(data.data[0].b64_json)return'data:image/png;base64,'+data.data[0].b64_json;
+  if(data.data[0].url)return data.data[0].url;
+  throw new Error('Sem imagem');
+}
+
+async function generate(){
+  const key=document.getElementById('keyOAI').value.trim();
+  if(!key||sel.size===0)return;
+  const btn=document.getElementById('genBtn');
+  btn.disabled=true;btn.textContent='Gerando...';
+  document.getElementById('errbox').style.display='none';
+  document.getElementById('resWrap').style.display='none';
+  document.getElementById('resGrid').innerHTML='';
+
+  const styles=Array.from(sel);
+  const total=styles.length;let done=0;
+
+  document.getElementById('progWrap').style.display='block';
+  document.getElementById('progSteps').innerHTML=styles.map((s,i)=>{
+    const o=STYLES.find(x=>x.id===s);
+    return`<div class="pstep ${i===0?'active':''}" id="ps${i}"><div class="dot"></div><span>${o.e} ${o.l}</span></div>`;
+  }).join('');
+  document.getElementById('resWrap').style.display='block';
+
+  for(let i=0;i<styles.length;i++){
+    const sObj=STYLES.find(x=>x.id===styles[i]);
+    if(i>0){const p=document.getElementById(`ps${i-1}`);if(p)p.className='pstep done';}
+    const curr=document.getElementById(`ps${i}`);if(curr)curr.className='pstep active';
+    const pct=Math.round((i/total)*100);
+    document.getElementById('progBar').style.width=pct+'%';
+    document.getElementById('progPct').textContent=pct+'%';
+    document.getElementById('progLbl').textContent=`Gerando ${i+1} de ${total}: ${sObj.l}...`;
+
+    const cid=`rc${i}`;
+    const card=document.createElement('div');
+    card.className='rcard';card.id=cid;card.style.animationDelay=(i*.08)+'s';
+    card.innerHTML=`<div class="rcard-loader"><div class="spin"></div><p>${sObj.e} ${sObj.l}<br>Gerando...</p></div><div class="rcard-info"><div class="rcard-tag">${sObj.e} ${sObj.l}</div></div>`;
+    document.getElementById('resGrid').appendChild(card);
+
+    try{
+      const url=await genOne(key,sObj);done++;
+      document.getElementById(cid).innerHTML=`
+        <img class="rcard-img" src="${url}" loading="lazy"/>
+        <div class="rcard-info">
+          <div class="rcard-tag">${sObj.e} ${sObj.l}</div>
+          <div class="rcard-actions">
+            <button class="btn-dl" onclick="dl('${url}','${sObj.id}')">⬇ Baixar</button>
+            <button class="btn-re" onclick="regen('${styles[i]}','${cid}')">↻</button>
+          </div>
+        </div>`;
+    }catch(e){
+      document.getElementById(cid).innerHTML=`
+        <div class="rcard-err"><p>⚠️ ${e.message.substring(0,120)}</p></div>
+        <div class="rcard-info">
+          <div class="rcard-tag">${sObj.e} ${sObj.l}</div>
+          <div class="rcard-actions"><button class="btn-re" style="flex:1" onclick="regen('${styles[i]}','${cid}')">↻ Tentar novamente</button></div>
+        </div>`;
+    }
+  }
+
+  const last=document.getElementById(`ps${styles.length-1}`);if(last)last.className='pstep done';
+  document.getElementById('progBar').style.width='100%';
+  document.getElementById('progPct').textContent='100%';
+  document.getElementById('progLbl').textContent=`✓ Pronto — ${done} de ${total} imagens geradas`;
+  btn.disabled=false;btn.textContent='✨ Gerar novamente';
+}
+
+async function regen(styleId,cid){
+  const key=document.getElementById('keyOAI').value.trim();
+  if(!key||!descP||!descM)return;
+  const sObj=STYLES.find(x=>x.id===styleId);
+  document.getElementById(cid).innerHTML=`<div class="rcard-loader"><div class="spin"></div><p>Regerando...</p></div><div class="rcard-info"><div class="rcard-tag">${sObj.e} ${sObj.l}</div></div>`;
+  try{
+    const url=await genOne(key,sObj);
+    document.getElementById(cid).innerHTML=`
+      <img class="rcard-img" src="${url}" loading="lazy"/>
+      <div class="rcard-info">
+        <div class="rcard-tag">${sObj.e} ${sObj.l}</div>
+        <div class="rcard-actions">
+          <button class="btn-dl" onclick="dl('${url}','${sObj.id}')">⬇ Baixar</button>
+          <button class="btn-re" onclick="regen('${styleId}','${cid}')">↻</button>
+        </div>
+      </div>`;
+  }catch(e){alert('Erro: '+e.message);}
+}
+
+function dl(url,name){
+  const a=document.createElement('a');
+  a.href=url;a.download=`tiktok_${name}_${Date.now()}.png`;a.target='_blank';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+function showErr(msg){
+  const b=document.getElementById('errbox');b.textContent='⚠️ '+msg;b.style.display='block';
+}
+
+// Drag & drop
+['dzP','dzM'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over')});
+  el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{
+    e.preventDefault();el.classList.remove('over');
+    handleFile(id==='dzP'?'p':'m',{files:e.dataTransfer.files});
+  });
+});
+</script>
+</body>
+</html>
